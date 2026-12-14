@@ -35,6 +35,18 @@ próprio, somente leitura, com o mesmo visual escuro (fundo preto AMOLED):
 Sem login da Twitch/Kick não é possível enviar mensagens — para escrever,
 use o site oficial.
 
+## Favoritos, avisos ao vivo e Smart TV
+
+- **Favoritos:** botão ⭐ na barra superior do player para favoritar o canal
+  atual (Twitch ou Kick). A lista fica na tela inicial, salva localmente, com
+  botão de remover (×) em cada item.
+- **Ao vivo:** a cada 30s o app verifica os favoritos; quem estiver ao vivo
+  ganha o selo **● AO VIVO · espectadores** e, ao entrar ao vivo, um **banner**
+  clicável aparece (na tela inicial e sobre o player).
+- **Controle remoto (Smart TV / D-pad):** setas movem o foco entre botões e
+  campos (com contorno visível), **Enter** ativa, setas em cima/baixo rolam o
+  chat quando ele está focado, e **Voltar/Escape** retorna à tela inicial.
+
 ## Limitações conhecidas
 
 - Modo anônimo: seguir canal, clips e enviar mensagens de chat não funcionam

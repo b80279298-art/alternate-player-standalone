@@ -309,7 +309,9 @@ START_HTML = (
     'placeholder="https://www.twitch.tv/gaules"></p>'
     '<p id=tw5-ошибка hidden>Não reconheci o canal. Verifique o link colado.</p>'
     '<p><button id=tw5-открыть type=submit>▶ Assistir transmissão</button></p>'
+    '<p id=tw5-favoritos-box hidden><label>⭐ Favoritos</label><br><span id=tw5-favoritos></span></p>'
     '</form></div>'
+    '<div id=tw5-banner-ao-vivo hidden><button type=button id=tw5-banner-btn></button><button type=button id=tw5-banner-x title="Fechar">×</button></div>'
 )
 
 START_CSS = (
@@ -334,6 +336,17 @@ START_CSS = (
     '.tw5-chat-line img{vertical-align:-5px;height:1.4em}'
     '.tw5-chat-badge{height:1em;margin-right:.3em}'
     '.tw5-chat-system{text-align:center;opacity:.85;font-style:italic}'
+    '.tw5-fav-item{display:inline-flex;align-items:center;gap:.25em;margin:.2em;padding:.15em .3em .15em .6em;border:1px solid rgba(255,255,255,.18);border-radius:999px;background:rgba(255,255,255,.06)}'
+    '.tw5-fav-open{background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:.15em .2em}'
+    '.tw5-fav-remove{background:none;border:0;color:#ff9a9a;font-size:1.1em;line-height:1;cursor:pointer;padding:.1em .35em}'
+    '.tw5-fav-live{color:#ff4d4d;font-weight:700;font-size:.8em;animation:tw5Pulse 1.4s infinite}'
+    '@keyframes tw5Pulse{0%,100%{opacity:1}50%{opacity:.35}}'
+    '#tw5-banner-ao-vivo{position:fixed;top:.7em;left:50%;transform:translateX(-50%);z-index:100001;display:flex;gap:.3em;align-items:center;background:#000;border:1px solid #ff4d4d;border-radius:.5em;padding:.45em .6em;max-width:94vw;box-shadow:0 .3em 1.2em rgba(0,0,0,.6)}'
+    '#tw5-banner-ao-vivo[hidden]{display:none}'
+    '#tw5-banner-btn{background:none;border:0;color:#fff;font:600 14px/1.3 sans-serif;cursor:pointer}'
+    '#tw5-banner-x{background:none;border:0;color:#ff9a9a;font-size:18px;line-height:1;cursor:pointer}'
+    '#tw5-fav.favoritado{color:rgb(var(--сЦветВыделения,255,216,98))}'
+    ':focus-visible{outline:3px solid rgb(var(--сЦветВыделения,255,216,98))!important;outline-offset:2px}'
 )
 
 # ---------------------------------------------------------------- shim script
@@ -577,24 +590,7 @@ window.__tw5ПоказатьСтарт = () => {
 				узВвод.focus();
 				return;
 			}
-			window.__tw5КаналВыбран = сКанал;
-			try {
-				const оАдрес = new URL(location.href);
-				оАдрес.searchParams.set('channel', сКанал);
-				if (window.__tw5Platform && window.__tw5Platform() === 'kick') {
-					оАдрес.searchParams.set('platform', 'kick');
-				} else {
-					оАдрес.searchParams.delete('platform');
-				}
-				оАдрес.hash = '';
-				history.pushState(null, '', оАдрес.toString());
-			} catch (_) {}
-			if (узСтарт) {
-				узСтарт.hidden = true;
-			}
-			if (window.__tw5ЗапуститьПлеер) {
-				window.__tw5ЗапуститьПлеер();
-			}
+			tw5AbrirCanal(window.__tw5Platform(), сКанал);
 		});
 		const узТвич = document.getElementById('tw5-plat-twitch');
 		const узКик = document.getElementById('tw5-plat-kick');
@@ -930,6 +926,7 @@ window.__tw5СоздатьЧатIrc = (чШирина, чВысота) => {
 	узОбертка.height = чВысота;
 	const узКоробка = document.createElement('div');
 	узКоробка.className = 'tw5-chat-box';
+	узКоробка.tabIndex = 0;
 	const узСтатус = document.createElement('div');
 	узСтатус.className = 'tw5-chat-status';
 	узСтатус.textContent = 'Conectando ao chat…';
@@ -1397,6 +1394,200 @@ window.__tw5СоздатьЧатKick = (узОбертка, узКоробка, 
 		узСтатус.textContent = 'Não foi possível carregar o chat da Kick.';
 	});
 };
+function tw5AbrirCanal(сПлатформа, сКанал) {
+	window.__tw5ПлатформаВыбрана = сПлатформа;
+	window.__tw5КаналВыбран = сКанал;
+	try {
+		const оАдрес = new URL(location.href);
+		оАдрес.searchParams.set('channel', сКанал);
+		if (сПлатформа === 'kick') {
+			оАдрес.searchParams.set('platform', 'kick');
+		} else {
+			оАдрес.searchParams.delete('platform');
+		}
+		оАдрес.hash = '';
+		history.pushState(null, '', оАдрес.toString());
+	} catch (_) {}
+	const узСтарт = document.getElementById('tw5-старт');
+	if (узСтарт) {
+		узСтарт.hidden = true;
+	}
+	const узБаннер = document.getElementById('tw5-banner-ao-vivo');
+	if (узБаннер) {
+		узБаннер.hidden = true;
+	}
+	if (window.__tw5ЗапуститьПлеер) {
+		window.__tw5ЗапуститьПлеер();
+	}
+	if (window.__tw5AtualizarBotaoEstrela) {
+		window.__tw5AtualizarBotaoEstrela();
+	}
+}
+const TW5_FAV_KEY = 'tw5-favorites';
+window.__tw5FavMem = [];
+function tw5FavLer() {
+	try {
+		const мСписок = JSON.parse(localStorage.getItem(TW5_FAV_KEY) || '[]');
+		if (Array.isArray(мСписок)) {
+			return мСписок.filter(оФ => оФ && (оФ.p === 'twitch' || оФ.p === 'kick') && typeof оФ.c === 'string' && /^[a-z0-9_]{1,25}$/.test(оФ.c));
+		}
+	} catch (_) {}
+	return window.__tw5FavMem;
+}
+function tw5FavSalvar(мСписок) {
+	window.__tw5FavMem = мСписок;
+	try {
+		localStorage.setItem(TW5_FAV_KEY, JSON.stringify(мСписок));
+	} catch (_) {}
+}
+function tw5FavChave(оФ) {
+	return оФ.p + ':' + оФ.c;
+}
+window.__tw5EhFavorito = (сПлатформа, сКанал) => tw5FavLer().some(оФ => оФ.p === сПлатформа && оФ.c === сКанал);
+window.__tw5AlternarFavorito = (сПлатформа, сКанал) => {
+	const мСписок = tw5FavLer();
+	const кИндекс = мСписок.findIndex(оФ => оФ.p === сПлатформа && оФ.c === сКанал);
+	let лNowFavorito;
+	if (кИндекс >= 0) {
+		мСписок.splice(кИндекс, 1);
+		лNowFavorito = false;
+	} else {
+		мСписок.push({p: сПлатформа, c: сКанал});
+		лNowFavorito = true;
+	}
+	tw5FavSalvar(мСписок);
+	if (window.__tw5RenderFavoritos) {
+		window.__tw5RenderFavoritos();
+	}
+	if (window.__tw5AtualizarBotaoEstrela) {
+		window.__tw5AtualizarBotaoEstrela();
+	}
+	return лNowFavorito;
+};
+window.__tw5AtualizarBotaoEstrela = () => {
+	const узEstrela = document.getElementById('tw5-fav');
+	if (!узEstrela) {
+		return;
+	}
+	const сПлатформа = window.__tw5Platform ? window.__tw5Platform() : 'twitch';
+	const сКанал = (window.__tw5КаналВыбран || window.__tw5ПолучитьКаналИзАдреса() || '').toLowerCase();
+	const лФав = сКанал && window.__tw5EhFavorito(сПлатформа, сКанал);
+	узEstrela.classList.toggle('favoritado', Boolean(лФав));
+	узEstrela.title = лФав ? 'Remover dos favoritos' : 'Favoritar canal';
+};
+window.__tw5RenderFavoritos = () => {
+	const узCaixa = document.getElementById('tw5-favoritos-box');
+	const узLista = document.getElementById('tw5-favoritos');
+	if (!узCaixa || !узLista) {
+		return;
+	}
+	const мСписок = tw5FavLer();
+	узCaixa.hidden = !мСписок.length;
+	узLista.textContent = '';
+	for (const оФ of мСписок) {
+		const узItem = document.createElement('span');
+		узItem.className = 'tw5-fav-item';
+		узItem.dataset.p = оФ.p;
+		узItem.dataset.c = оФ.c;
+		const узAoVivo = document.createElement('span');
+		узAoVivo.className = 'tw5-fav-live';
+		узAoVivo.hidden = true;
+		узAoVivo.textContent = '● AO VIVO';
+		const узAbrir = document.createElement('button');
+		узAbrir.type = 'button';
+		узAbrir.className = 'tw5-fav-open';
+		узAbrir.textContent = (оФ.p === 'kick' ? '🎬 ' : '📺 ') + '@' + оФ.c;
+		узAbrir.addEventListener('click', () => tw5AbrirCanal(оФ.p, оФ.c));
+		const узRemover = document.createElement('button');
+		узRemover.type = 'button';
+		узRemover.className = 'tw5-fav-remove';
+		узRemover.title = 'Remover dos favoritos';
+		узRemover.textContent = '×';
+		узRemover.addEventListener('click', () => {
+			window.__tw5AlternarFavorito(оФ.p, оФ.c);
+		});
+		узItem.appendChild(узAoVivo);
+		узItem.appendChild(узAbrir);
+		узItem.appendChild(узRemover);
+		узLista.appendChild(узItem);
+	}
+};
+async function tw5StatusTwitch(сСлаг) {
+	const сЗапрос = 'query($l:String!){user(login:$l){displayName stream{viewersCount createdAt}}}';
+	const оОтвет = await fetch('https://gql.twitch.tv/gql', {
+		method: 'POST',
+		headers: {'Client-ID': 'kimne78kx3ncx6brgo4mv6wki5h1ko', 'Content-Type': 'text/plain;charset=UTF-8'},
+		body: JSON.stringify({query: сЗапрос, variables: {l: сСлаг}}),
+		cache: 'no-store'
+	});
+	if (!оОтвет.ok) {
+		throw 'twitch status';
+	}
+	const оДанные = await оОтвет.json();
+	const оЮзер = ((оДанные.data || {}).user) || {};
+	const оСтрим = оЮзер.stream || null;
+	return {live: Boolean(оСтрим), viewers: оСтрим ? оСтрим.viewersCount || 0 : 0, name: оЮзер.displayName || сСлаг, id: оСтрим ? String(оСтрим.createdAt) : ''};
+}
+async function tw5StatusKick(сСлаг) {
+	const оДанные = await tw5KickJson(сСлаг);
+	const оСтрим = оДанные.livestream || {};
+	return {live: Boolean(оСтрим.is_live), viewers: оСтрим.viewer_count || 0, name: (оДанные.user || {}).username || сСлаг, id: String(оСтрим.id || '')};
+}
+const tw5FavEstado = {};
+const tw5FavDispensados = new Set();
+function tw5MostrarBanner(оФ, оСтатус) {
+	const узБаннер = document.getElementById('tw5-banner-ao-vivo');
+	const узBtn = document.getElementById('tw5-banner-btn');
+	if (!узБаннер || !узBtn) {
+		return;
+	}
+	узBtn.textContent = '🔴 ' + оСтатус.name + ' está ao vivo na ' + (оФ.p === 'kick' ? 'Kick' : 'Twitch') + ' · ' + Number(оСтатус.viewers || 0).toLocaleString('pt-BR') + ' assistindo — Assistir';
+	узБаннер.dataset.chave = tw5FavChave(оФ) + ':' + оСтатус.id;
+	узBtn.onclick = () => {
+		tw5FavDispensados.add(узБаннер.dataset.chave);
+		узБаннер.hidden = true;
+		tw5AbrirCanal(оФ.p, оФ.c);
+	};
+	узБаннер.hidden = false;
+}
+window.__tw5DispensarBanner = () => {
+	const узБаннер = document.getElementById('tw5-banner-ao-vivo');
+	if (узБаннер) {
+		if (узБаннер.dataset.chave) {
+			tw5FavDispensados.add(узБаннер.dataset.chave);
+		}
+		узБаннер.hidden = true;
+	}
+};
+async function tw5MonitorTick() {
+	const мСписок = tw5FavLer();
+	for (const оФ of мСписок) {
+		try {
+			const оСтатус = оФ.p === 'kick' ? await tw5StatusKick(оФ.c) : await tw5StatusTwitch(оФ.c);
+			const сChave = tw5FavChave(оФ);
+			const узAoVivo = document.querySelector('.tw5-fav-item[data-p="' + оФ.p + '"][data-c="' + оФ.c + '"] .tw5-fav-live');
+			if (узAoVivo) {
+				узAoVivo.hidden = !оСтатус.live;
+				if (оСтатус.live) {
+					узAoVivo.textContent = '● AO VIVO · ' + Number(оСтатус.viewers || 0).toLocaleString('pt-BR');
+				}
+			}
+			const оEstava = tw5FavEstado[сChave];
+			tw5FavEstado[сChave] = оСтатус;
+			if (оСтатус.live && (!оEstava || !оEstava.live) && !tw5FavDispensados.has(сChave + ':' + оСтатус.id)) {
+				tw5MostrarBanner(оФ, оСтатус);
+			}
+		} catch (_) {}
+	}
+}
+let tw5FavTimer = null;
+window.__tw5IniciarMonitorFavoritos = () => {
+	if (tw5FavTimer) {
+		return;
+	}
+	tw5MonitorTick();
+	tw5FavTimer = setInterval(tw5MonitorTick, 30000);
+};
 </script>'''
 
 SHIM = SHIM.replace('__I18N_EN__', js_string(I18N_EN))
@@ -1425,6 +1616,12 @@ html = patch(html, '<body hidden>', '<body hidden>' + START_HTML, 'html: start s
 HOME_BUTTON = ('<button id=tw5-home class="кнопка элементпанели можнотыкать" type=button title="Página inicial">'
     '<svg xmlns=http://www.w3.org/2000/svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3z"/></svg></button>')
 html = patch(html, '<a id=названиетрансляции', HOME_BUTTON + '<a id=названиетрансляции', 'html: Home button in top bar')
+FS_BUTTON = ('<button id=tw5-fs class="кнопка элементпанели можнотыкать" type=button title="Tela cheia">'
+    '<svg xmlns=http://www.w3.org/2000/svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M4 4h6v2H6v4H4zM14 4h6v6h-2V6h-4zM4 14h2v4h4v2H4zM18 14h2v6h-6v-2h4z"/></svg></button>')
+html = patch(html, '<button id=tw5-home', FS_BUTTON + '<button id=tw5-home', 'html: Fullscreen button in top bar')
+STAR_BUTTON = ('<button id=tw5-fav class="кнопка элементпанели можнотыкать" type=button title="Favoritar canal">'
+    '<svg xmlns=http://www.w3.org/2000/svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg></button>')
+html = patch(html, '<button id=tw5-fs', STAR_BUTTON + '<button id=tw5-fs', 'html: Favorite star button in top bar')
 assert '</script' not in common.lower() and '</script' not in player.lower()
 BOOTSTRAP = (
     '<script type="text/plain" id=tw5-src-common>\n' + common + '\n</script>\n'
@@ -1476,6 +1673,162 @@ BOOTSTRAP = (
     '\t\t\t}\n'
     '\t\t});\n'
     '\t}\n'
+    "\tconst узФс = document.getElementById('tw5-fs');\n"
+    '\tif (узФс) {\n'
+    "\t\tузФс.addEventListener('click', () => {\n"
+    '\t\t\tif (window.Tw5Fullscreen && window.Tw5Fullscreen.setFullscreen) {\n'
+    '\t\t\t\twindow.__tw5Фулскрин = !window.__tw5Фулскрин;\n'
+    '\t\t\t\ttry {\n'
+    '\t\t\t\t\twindow.Tw5Fullscreen.setFullscreen(Boolean(window.__tw5Фулскрин));\n'
+    '\t\t\t\t} catch (_) {}\n'
+    '\t\t\t}\n'
+    '\t\t\ttry {\n'
+    '\t\t\t\tif (!document.fullscreenElement && document.documentElement.requestFullscreen) {\n'
+    '\t\t\t\t\tconst оПромисФс = document.documentElement.requestFullscreen();\n'
+    '\t\t\t\t\tif (оПромисФс && оПромисФс.catch) {\n'
+    '\t\t\t\t\t\toПромисФс.catch(() => {});\n'
+    '\t\t\t\t\t}\n'
+    '\t\t\t\t} else if (document.fullscreenElement && document.exitFullscreen) {\n'
+    '\t\t\t\t\tconst оПромисВыхода = document.exitFullscreen();\n'
+    '\t\t\t\t\tif (оПромисВыхода && оПромисВыхода.catch) {\n'
+    '\t\t\t\t\t\toПромисВыхода.catch(() => {});\n'
+    '\t\t\t\t\t}\n'
+    '\t\t\t\t}\n'
+    '\t\t\t} catch (_) {}\n'
+    '\t\t});\n'
+    "\t\tdocument.addEventListener('fullscreenchange', () => {\n"
+    '\t\t\tif (!document.fullscreenElement && window.__tw5Фулскрин && window.Tw5Fullscreen) {\n'
+    '\t\t\t\twindow.__tw5Фулскрин = false;\n'
+    '\t\t\t\ttry {\n'
+    '\t\t\t\t\twindow.Tw5Fullscreen.setFullscreen(false);\n'
+    '\t\t\t\t} catch (_) {}\n'
+    '\t\t\t}\n'
+    '\t\t});\n'
+    '\t}\n'
+    "\tconst узEstrela = document.getElementById('tw5-fav');\n"
+    '\tif (узEstrela) {\n'
+    "\t\tузEstrela.addEventListener('click', () => {\n"
+    "\t\t\tconst сПлатформа = window.__tw5Platform ? window.__tw5Platform() : 'twitch';\n"
+    "\t\t\tconst сКаналФав = (window.__tw5КаналВыбран || window.__tw5ПолучитьКаналИзАдреса() || '').toLowerCase();\n"
+    '\t\t\tif (сКаналФав && window.__tw5AlternarFavorito) {\n'
+    '\t\t\t\twindow.__tw5AlternarFavorito(сПлатформа, сКаналФав);\n'
+    '\t\t\t}\n'
+    '\t\t});\n'
+    '\t}\n'
+    "\tconst узБаннерX = document.getElementById('tw5-banner-x');\n"
+    '\tif (узБаннерX) {\n'
+    "\t\tузБаннерX.addEventListener('click', () => {\n"
+    "\t\t\tconst узБаннер = document.getElementById('tw5-banner-ao-vivo');\n"
+    '\t\t\tif (узБаннер) {\n'
+    '\t\t\t\tif (window.__tw5DispensarBanner) {\n'
+    '\t\t\t\t\twindow.__tw5DispensarBanner();\n'
+    '\t\t\t\t} else {\n'
+    '\t\t\t\t\tузБаннер.hidden = true;\n'
+    '\t\t\t\t}\n'
+    '\t\t\t}\n'
+    '\t\t});\n'
+    '\t}\n'
+    '\tif (window.__tw5RenderFavoritos) {\n'
+    '\t\twindow.__tw5RenderFavoritos();\n'
+    '\t}\n'
+    '\tif (window.__tw5IniciarMonitorFavoritos) {\n'
+    '\t\twindow.__tw5IniciarMonitorFavoritos();\n'
+    '\t}\n'
+    '\tif (window.__tw5AtualizarBotaoEstrela) {\n'
+    '\t\twindow.__tw5AtualizarBotaoEstrela();\n'
+    '\t}\n'
+    '\tfunction tw5Focussaveis() {\n'
+    "\t\treturn Array.from(document.querySelectorAll('button:not([disabled]),a[href],input,select,textarea,[tabindex=\"0\"]')).filter(узEl => {\n"
+    '\t\t\tif (узEl.hidden) {\n'
+    '\t\t\t\treturn false;\n'
+    '\t\t\t}\n'
+    '\t\t\tconst оRet = узEl.getBoundingClientRect();\n'
+    "\t\t\tconst оStyle = getComputedStyle(узEl);\n"
+    "\t\t\treturn оRet.width > 0 && оRet.height > 0 && оStyle.visibility !== 'hidden' && оStyle.display !== 'none';\n"
+    '\t\t});\n'
+    '\t}\n'
+    '\tfunction tw5MoverFoco(кDx, кDy) {\n'
+    '\t\tconst мEls = tw5Focussaveis();\n'
+    '\t\tif (!мEls.length) {\n'
+    '\t\t\treturn false;\n'
+    '\t\t}\n'
+    '\t\tconst узАт = document.activeElement;\n'
+    '\t\tif (!узАт || узАт === document.body || !мEls.includes(узАт)) {\n'
+    '\t\t\tconst узПервый = мEls[0];\n'
+    '\t\t\tif (узПервый) {\n'
+    '\t\t\t\tузПервый.focus();\n'
+    '\t\t\t\treturn true;\n'
+    '\t\t\t}\n'
+    '\t\t\treturn false;\n'
+    '\t\t}\n'
+    '\t\tconst оR1 = узАт.getBoundingClientRect();\n'
+    '\t\tconst кCx1 = оR1.left + оR1.width / 2;\n'
+    '\t\tconst кCy1 = оR1.top + оR1.height / 2;\n'
+    '\t\tlet узЛучший = null;\n'
+    '\t\tlet кЛучший = Infinity;\n'
+    '\t\tfor (const узEl of мEls) {\n'
+    '\t\t\tif (узEl === узАт) {\n'
+    '\t\t\t\tcontinue;\n'
+    '\t\t\t}\n'
+    '\t\t\tconst оR = узEl.getBoundingClientRect();\n'
+    '\t\t\tconst кDx2 = (оR.left + оR.width / 2) - кCx1;\n'
+    '\t\t\tconst кDy2 = (оR.top + оR.height / 2) - кCy1;\n'
+    '\t\t\tif (кDx > 0 && кDx2 <= 4) continue;\n'
+    '\t\t\tif (кDx < 0 && кDx2 >= -4) continue;\n'
+    '\t\t\tif (кDy > 0 && кDy2 <= 4) continue;\n'
+    '\t\t\tif (кDy < 0 && кDy2 >= -4) continue;\n'
+    '\t\t\tconst кПрим = Math.abs(кDx > 0 ? кDx2 : кDx < 0 ? -кDx2 : кDy > 0 ? кDy2 : -кDy2);\n'
+    '\t\t\tconst кПерп = Math.abs(кDx !== 0 ? кDy2 : кDx2);\n'
+    '\t\t\tconst кPont = кПрим + кПерп * 3;\n'
+    '\t\t\tif (кPont < кЛучший) {\n'
+    '\t\t\t\tкЛучший = кPont;\n'
+    '\t\t\t\tузЛучший = узEl;\n'
+    '\t\t\t}\n'
+    '\t\t}\n'
+    '\t\tif (узЛучший) {\n'
+    '\t\t\tузЛучший.focus();\n'
+    '\t\t\treturn true;\n'
+    '\t\t}\n'
+    '\t\treturn false;\n'
+    '\t}\n'
+    "\tdocument.addEventListener('keydown', оСобытие => {\n"
+    '\t\tconst сКлавиша = оСобытие.key;\n'
+    "\t\tconst лСтрела = сКлавиша === 'ArrowUp' || сКлавиша === 'ArrowDown' || сКлавиша === 'ArrowLeft' || сКлавиша === 'ArrowRight';\n"
+    '\t\tif (лСтрела || сКлавиша === \'Enter\') {\n'
+    '\t\t\ttry {\n'
+    "\t\t\t\tdocument.dispatchEvent(new PointerEvent('pointermove', {bubbles: true, clientX: innerWidth / 2, clientY: innerHeight / 2}));\n"
+    '\t\t\t} catch (_) {}\n'
+    '\t\t}\n'
+    '\t\tconst узАт = document.activeElement;\n'
+    "\t\tif (узАт && узАт.classList && узАт.classList.contains('tw5-chat-box')) {\n"
+    "\t\t\tif (сКлавиша === 'ArrowDown') {\n"
+    '\t\t\t\tузАт.scrollTop += 90;\n'
+    '\t\t\t\tоСобытие.preventDefault();\n'
+    '\t\t\t\treturn;\n'
+    '\t\t\t}\n'
+    "\t\t\tif (сКлавиша === 'ArrowUp') {\n"
+    '\t\t\t\tузАт.scrollTop -= 90;\n'
+    '\t\t\t\tоСобытие.preventDefault();\n'
+    '\t\t\t\treturn;\n'
+    '\t\t\t}\n'
+    '\t\t}\n'
+    '\t\tif (лСтрела) {\n'
+    "\t\t\tconst кDx = сКлавиша === 'ArrowRight' ? 1 : сКлавиша === 'ArrowLeft' ? -1 : 0;\n"
+    "\t\t\tconst кDy = сКлавиша === 'ArrowDown' ? 1 : сКлавиша === 'ArrowUp' ? -1 : 0;\n"
+    '\t\t\tif (tw5MoverFoco(кDx, кDy)) {\n'
+    '\t\t\t\tоСобытие.preventDefault();\n'
+    '\t\t\t}\n'
+    "\t\t} else if (сКлавиша === 'Escape' || сКлавиша === 'BrowserBack' || оСобытие.keyCode === 461 || оСобытие.keyCode === 10009) {\n"
+    "\t\t\tconst сТекущий = window.__tw5КаналВыбран || (window.__tw5ПолучитьКаналИзАдреса && window.__tw5ПолучитьКаналИзАдреса());\n"
+    '\t\t\tif (сТекущий) {\n'
+    "\t\t\t\tconst узДомой2 = document.getElementById('tw5-home');\n"
+    '\t\t\t\tif (узДомой2) {\n'
+    '\t\t\t\t\tоСобытие.preventDefault();\n'
+    '\t\t\t\t\tузДомой2.click();\n'
+    '\t\t\t\t}\n'
+    '\t\t\t}\n'
+    '\t\t}\n'
+    '\t});\n'
     '})();\n'
     '</script>\n</body></html>\n'
 )
