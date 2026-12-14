@@ -57,6 +57,18 @@ APIs de extensão por equivalentes web e adiciona os caminhos da Kick):
 python3 build.py
 ```
 
+## APK (Android)
+
+O APK é gerado pelo **GitHub Actions** (workflow "Build APK"): usa Capacitor
+para empacotar o `index.html` em um WebView Android
+(`com.b80279298.alternateplayer`, SDK 35, API mínima 23).
+
+- **Baixar:** baixe o artefato `alternate-player-apk` na aba **Actions** da
+  execução mais recente, ou pegue o APK anexado às **Releases** (tags `v*`).
+- **Gerar uma release:** crie e envie uma tag — `git tag v1.0.0 && git push origin v1.0.0`.
+- **Localmente:** `npm ci && cp index.html www/index.html && npx cap sync android && cd android && ./gradlew assembleDebug`
+  (requer JDK 17 e o Android SDK; o APK sai em `android/app/build/outputs/apk/debug/app-debug.apk`).
+
 ## Créditos e licença
 
 Player original: **Alternate Player for Twitch.tv**, de
