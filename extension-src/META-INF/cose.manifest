@@ -1,0 +1,127 @@
+Manifest-Version: 1.0
+
+Name: player.html
+Digest-Algorithms: SHA1 SHA256
+SHA1-Digest: rJMgOTRTnKnLeMNBW7/zjzH7lJw=
+SHA256-Digest: K0vTXeiQ14UNJcU1vCT643O3/KzmTgop0NJPVkThUYM=
+
+Name: manifest.svg
+Digest-Algorithms: SHA1 SHA256
+SHA1-Digest: vVV52F48X1yo0+O7r8brpxPSobY=
+SHA256-Digest: B6/o+KkGSYACg68B/LQt8WdgxtwmkwreziKDs4QeGAs=
+
+Name: translate.svg
+Digest-Algorithms: SHA1 SHA256
+SHA1-Digest: QlxcfZKU/d7vRzPxlBHBDePEIVk=
+SHA256-Digest: Kbal7DueJAbp1oUTzrUVb4/uQ6SHuDYLxZ12DuAFAb8=
+
+Name: player.svg
+Digest-Algorithms: SHA1 SHA256
+SHA1-Digest: rqBhDh8+PnvAqFhJiQYXnhL1icc=
+SHA256-Digest: NCEN/8L0DzjeW/GJjjrHnPuYaPA4aVhf5u5PCrlTXAQ=
+
+Name: worker.js
+Digest-Algorithms: SHA1 SHA256
+SHA1-Digest: nbDqs1HZFD3Z8h5cIxNi/uSPRxI=
+SHA256-Digest: X6BSKWWvgJ17klEjT5KSkDbn6lefwU4Opw6ua8sX2SE=
+
+Name: report.css
+Digest-Algorithms: SHA1 SHA256
+SHA1-Digest: OWa/I7bJ4spLvxgonAqlqZEnCV4=
+SHA256-Digest: 893N0zazVotU6gcC6vSEPnkAKEJ26mm43d/+xFp9o8w=
+
+Name: background.js
+Digest-Algorithms: SHA1 SHA256
+SHA1-Digest: es7iUtCmaFCvYoca0HDd+wnR2OA=
+SHA256-Digest: jPsREYv5U0A/JUnklUN8eEd8zZLl8y6LVOXgUI/hSPI=
+
+Name: autoclaim.js
+Digest-Algorithms: SHA1 SHA256
+SHA1-Digest: y+4EVMdFz0xlQ8yizSORVK/bQFg=
+SHA256-Digest: oLSUQLkjj9X9GGPE5Spz6vKv7KriiUsQQdXPRNQfU78=
+
+Name: asmjs.js
+Digest-Algorithms: SHA1 SHA256
+SHA1-Digest: hmVQDcwtHyvbSc+eNnGcTBKcdUg=
+SHA256-Digest: QWZ86aOcW4kHS0Jf2jzbcEVaxR3vZUUwAyvYzzuB+qk=
+
+Name: player.css
+Digest-Algorithms: SHA1 SHA256
+SHA1-Digest: zja9jEQoq4rVZnASK34aUX8mbUI=
+SHA256-Digest: 7/alnnTG7uqaT1KOLuALLlCTthd448RqspTVSZ9yPEM=
+
+Name: manifest.json
+Digest-Algorithms: SHA1 SHA256
+SHA1-Digest: tU//ph5dHBTL5nQv1bZtNYncxzQ=
+SHA256-Digest: TiUyPMwTmpZxvtq/CL/PMRuM0uyAN9IybAoYB6pchII=
+
+Name: pointerevent.js
+Digest-Algorithms: SHA1 SHA256
+SHA1-Digest: +GOuBq1ZEuLwNyI719EX5HnKvlY=
+SHA256-Digest: c8RLddMHP/INPXd2EfOj+YPDbUvzh1fHAYaBGJYGew4=
+
+Name: report.html
+Digest-Algorithms: SHA1 SHA256
+SHA1-Digest: 4ZguuYmIbbeIxhKsnVvwEuG4Tas=
+SHA256-Digest: l0ClQURLTEgJvOWzSBQ+ChNCxmX2ItcUzDVAmFFboas=
+
+Name: common.css
+Digest-Algorithms: SHA1 SHA256
+SHA1-Digest: wOwE5kx3Jh+9LkTSe+yjSYt912Y=
+SHA256-Digest: Q9gFrKoXkJhlxdW7gGq1cGCMZp9s8xw+3jEKnPMBMss=
+
+Name: player.js
+Digest-Algorithms: SHA1 SHA256
+SHA1-Digest: vYXU90Ke64eAvIBrx7WjtwQFwAo=
+SHA256-Digest: QwQlm9KFvqp6JUBkR/He/nbTnx/o3v2PN7Dqt2eya3U=
+
+Name: LICENSE
+Digest-Algorithms: SHA1 SHA256
+SHA1-Digest: uKk0NnI0CQSW/nuLOMuPJy3SDqY=
+SHA256-Digest: npezwiA01cLk4/KgLyNXG9X0I0P/f/BCVQRgiiRW120=
+
+Name: content.js
+Digest-Algorithms: SHA1 SHA256
+SHA1-Digest: AO3zTiF6FEz94DPQGbC3dwhTOWU=
+SHA256-Digest: PXNIwOCOXmZvYYvujFXX0i4kcwrbF96Y+zi97+bzOmg=
+
+Name: gqltoken.js
+Digest-Algorithms: SHA1 SHA256
+SHA1-Digest: yOjmpmwJg3arNYBetOlXMBMs2WE=
+SHA256-Digest: g41IjpTIpzR7Z0pF9Wu0v1GkACNmwhLoXH0OF4siIPU=
+
+Name: wasm.wasm
+Digest-Algorithms: SHA1 SHA256
+SHA1-Digest: 6aK3Qy6Go00fX5r4VF1z/41tDb8=
+SHA256-Digest: tU++rZJTnT3yoWNIbCiqXSrP8UsVGg2Fudzaafpsl28=
+
+Name: content.css
+Digest-Algorithms: SHA1 SHA256
+SHA1-Digest: vyH3lTAtk2j2KNfrOs/nsMYAGqk=
+SHA256-Digest: Nsg2+y+iplkpV6PSo1pfiyEl6EAJCzBdy/FuK20SP9U=
+
+Name: common.js
+Digest-Algorithms: SHA1 SHA256
+SHA1-Digest: ErbLC7S8s3cEMlQGypCa7A+NixE=
+SHA256-Digest: Ih+NU7vrhbx0UJyE96toz4NPgTNT8FpqgEaLa/KfmU8=
+
+Name: _locales/en/messages.json
+Digest-Algorithms: SHA1 SHA256
+SHA1-Digest: rWsKdTa3ESaFWDojRb/0Y+jB9y0=
+SHA256-Digest: bYhjMZ9uoC/MbfqBUde8pIK8AM7zLhYkGOUYhjeL45M=
+
+Name: _locales/ru/messages.json
+Digest-Algorithms: SHA1 SHA256
+SHA1-Digest: b0pQVmlrO1bu5USlrtY8l6ysEQU=
+SHA256-Digest: ttLYSln7xKtn6Iy9SGCyAVo0XNDvrnAoFpp0HEmBf0U=
+
+Name: sources/README
+Digest-Algorithms: SHA1 SHA256
+SHA1-Digest: 4iWv7xiZGDxiylyXJ4rIXMwO5Ag=
+SHA256-Digest: 0sv7E6RhqnLOB7QSly3mmlzHifP18qwlvZic2oc/x8I=
+
+Name: sources/wasm.wat
+Digest-Algorithms: SHA1 SHA256
+SHA1-Digest: YGqfSx3wqsJHVZ3OifkEeh79Mb0=
+SHA256-Digest: DT/eLNLtufnCU41jCF9F6kxEk2omRgsxmS5zw032DW8=
+
